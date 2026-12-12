@@ -64,12 +64,14 @@ nano = [
     "adafruit-circuitpython-ssd1306",
     "adafruit-circuitpython-rplidar",
     "Jetson.GPIO",
-    "numpy==1.23.*",
-    "matplotlib==3.7.*",
+    # No ai-edge-litert: its aarch64 wheels need glibc 2.29, while JetPack 4
+    # (Ubuntu 18.04) ships 2.27. TFLite comes from tensorflow (tf.lite).
+    "opencv-contrib-python",
+    "matplotlib",
     "kivy",
     "kivy-garden.matplotlib",
     "plotly",
-    "pandas==2.0.*",
+    "albumentations",
 ]
 pc = [
     "tensorflow==2.19.*",

@@ -26,6 +26,18 @@ from donkeycar.utilities.deprecated import deprecated
 
 logger = logging.getLogger(__name__)
 
+#
+# Pause between pulse writes in the update() loops of threaded actuators.
+# Without it the loop rewrites the pulse as fast as it can.  When the
+# steering servo and the ESC share one PCA9685, both threads contend for the
+# I2C bus lock (ExplicitBusI2C.try_lock() is non-blocking and the
+# CircuitPython drivers spin on it); a thread that releases the lock and
+# immediately re-takes it starves the other one, which then never writes
+# (seen on Jetson Nano: steering worked, throttle stayed at zero pulse).
+# Servos and ESCs only sample the pulse at 50-60 Hz, so 5 ms is plenty.
+#
+ACTUATOR_UPDATE_PERIOD = 0.005
+
 
 #
 # pwm/duty-cycle/pulse
@@ -291,6 +303,7 @@ class PWMSteering:
     def update(self):
         while self.running:
             self.controller.set_pulse(self.pulse)
+            time.sleep(ACTUATOR_UPDATE_PERIOD)
 
     def run_threaded(self, angle):
         # map absolute angle to angle that vehicle can implement.
@@ -346,6 +359,7 @@ class PWMThrottle:
     def update(self):
         while self.running:
             self.controller.set_pulse(self.pulse)
+            time.sleep(ACTUATOR_UPDATE_PERIOD)
 
     def run_threaded(self, throttle):
         throttle = utils.clamp(throttle, self.MIN_THROTTLE, self.MAX_THROTTLE)
